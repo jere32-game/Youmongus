@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Youmongus V5 - Ultimate</title>
+    <style>
+        :root { --bg: #0f0f0f; --panel: #212121; --primary: #ff0000; --text: #f1f1f1; --text-muted: #aaa; --border: #3f3f3f; --hover-bg: #303030; }
+        body { font-family: "Roboto", Arial, sans-serif; background: var(--bg); color: var(--text); margin: 0; overflow-x: hidden; }
+        * { box-sizing: border-box; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: #717171; border-radius: 4px; }
+        
+        /* Top Progress Bar */
+        #top-progress { position: fixed; top: 0; left: 0; height: 3px; background: var(--primary); z-index: 1000; width: 0%; transition: width 0.3s; }
+
+        /* Header */
+        .header { background: var(--bg); height: 56px; padding: 0 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .header-left { display: flex; align-items: center; gap: 16px; }
+        .menu-btn { background: transparent; border: none; color: white; font-size: 20px; cursor: pointer; padding: 8px; border-radius: 50%; }
+        .logo { font-size: 20px; font-weight: bold; font-family: 'Arial Black', sans-serif; cursor: pointer; display: flex; align-items: center; }
+        .logo span { color: var(--primary); }
+        .search-container { display: flex; flex: 1; max-width: 650px; margin: 0 40px; align-items: center; gap: 8px;}
+        .search-box { display: flex; width: 100%; position: relative; }
+        .search-box input { background: #121212; border: 1px solid var(--border); border-radius: 40px 0 0 40px; padding: 0 40px 0 16px; color: white; height: 40px; width: 100%; outline: none;}
+        .clear-search { position: absolute; right: 70px; top: 10px; cursor: pointer; color: #aaa; display: none; }
+        .search-box button { background: #222; border: 1px solid var(--border); border-left: none; border-radius: 0 40px 40px 0; width: 64px; cursor: pointer; color: white; }
+        .mic-btn { background: #181818; border: none; width: 40px; height: 40px; border-radius: 50%; color: white; cursor: pointer; }
+        .header-actions { display: flex; gap: 12px; align-items: center; }
+        .channel-pic { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: #333; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; font-size: 16px;}
+        
+        button.yt-btn { background: rgba(255,255,255,0.1); color: white; border: none; padding: 8px 16px; border-radius: 18px; cursor: pointer; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s;}
+        button.yt-btn:hover { background: rgba(255,255,255,0.2); }
+        button.yt-btn.subscribe { background: var(--text); color: var(--bg); }
+        
+        .layout { display: flex; height: calc(100vh - 56px); }
+        
+        /* Sidebar */
+        .sidebar { width: 240px; background: var(--bg); overflow-y: auto; padding: 12px; display: flex; flex-direction: column; transition: 0.3s; }
+        .sidebar.collapsed { width: 72px; padding: 12px 4px; }
+        .side-item { display: flex; align-items: center; gap: 16px; padding: 10px 12px; border-radius: 8px; cursor: pointer; color: var(--text); }
+        .side-item:hover { background: var(--hover-bg); }
+        .sidebar.collapsed .side-item { flex-direction: column; gap: 4px; padding: 16px 0; justify-content: center; font-size: 10px; }
+        .sidebar.collapsed .side-text { font-size: 10px; }
+        
+        /* Main Content & Grid */
+        .main-content { flex: 1; overflow-y: auto; padding: 0 24px; position: relative; }
+        .chips-container { display: flex; gap: 12px; padding: 12px 0; position: sticky; top: 0; background: var(--bg); z-index: 10; border-bottom: 1px solid var(--border); overflow-x: auto;}
+        .chip { background: var(--hover-bg); padding: 6px 12px; border-radius: 8px; font-size: 14px; cursor: pointer; white-space: nowrap; }
+        .chip.active { background: var(--text); color: var(--bg); }
+        .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 40px 16px; margin-top: 20px;}
+        .yt-card { cursor: pointer; display: flex; flex-direction: column; gap: 12px; }
+        .yt-thumb { width: 100%; aspect-ratio: 16/9; background: #222; border-radius: 12px; object-fit: cover; }
+        .yt-card-info { display: flex; gap: 12px; }
+        .yt-card-details h3 { margin: 0 0 4px 0; font-size: 16px; line-height: 22px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .yt-card-details p { margin: 0; font-size: 14px; color: var(--text-muted); }
+        .new-badge { background: #ff0000; color: white; padding: 2px 4px; border-radius: 4px; font-size: 10px; margin-left: 4px; font-weight: bold;}
+
+        /* Player */
+        .player-layout { display: grid; grid-template-columns: 1fr 400px; gap: 24px; max-width: 1750px; margin: 24px auto 0 auto; }
+        .player-layout.theater { grid-template-columns: 1fr; max-width: 100%; margin-top: 0; }
+        .video-container { width: 100%; background: #000; aspect-ratio: 16/9; border-radius: 12px; overflow: hidden; position: relative; }
+        .player-layout.theater .video-container { border-radius: 0; max-height: 70vh; }
+        video { width: 100%; height: 100%; outline: none; }
+        
+        .video-title { font-size: 20px; font-weight: bold; margin: 12px 0 8px 0; }
+        .video-controls-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+        .channel-info { display: flex; align-items: center; gap: 12px; }
+        .action-buttons { display: flex; gap: 8px; align-items: center;}
+        
+        /* Volume Slider */
+        .vol-slider { width: 80px; accent-color: white; cursor: pointer;}
+        
+        .video-description { background: rgba(255,255,255,0.1); padding: 12px; border-radius: 12px; font-size: 14px; white-space: pre-wrap; line-height: 20px; cursor: pointer; }
+        .video-description.collapsed { max-height: 100px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+        .hashtag { color: #3ea6ff; text-decoration: none; }
+
+        /* Comments */
+        .comment-input-area { display: flex; gap: 12px; margin: 20px 0; }
+        #comment-input { flex: 1; background: transparent; border: none; border-bottom: 1px solid var(--border); color: white; outline: none; }
+        .comment-item { display: flex; gap: 12px; margin-top: 16px; }
+        .pinned-badge { color: var(--text-muted); font-size: 12px; font-weight: bold; margin-bottom: 4px; }
+        
+        /* SHORTS SECTION */
+        #view-shorts { height: 100%; overflow-y: scroll; scroll-snap-type: y mandatory; padding: 20px 0; display: flex; flex-direction: column; align-items: center; gap: 20px; scrollbar-width: none;}
+        #view-shorts::-webkit-scrollbar { display: none; }
+        .short-wrapper { scroll-snap-align: start; width: 400px; height: calc(100vh - 100px); position: relative; border-radius: 16px; overflow: hidden; background: #000; flex-shrink: 0;}
+        .short-wrapper video { width: 100%; height: 100%; object-fit: cover; }
+        .short-ui { position: absolute; right: 16px; bottom: 80px; display: flex; flex-direction: column; gap: 20px; align-items: center; }
+        .short-ui-btn { background: rgba(0,0,0,0.5); border-radius: 50%; width: 48px; height: 48px; display: flex; justify-content: center; align-items: center; cursor: pointer; font-size: 20px; color: white;}
+        .short-info { position: absolute; left: 16px; bottom: 16px; width: calc(100% - 80px); text-shadow: 1px 1px 2px black;}
+        .short-info h3 { margin: 0 0 8px 0; font-size: 16px;}
+        .short-info p { margin: 0; font-size: 14px;}
+
+        /* Profile */
+        .profile-banner { background: #333; height: 200px; border-radius: 16px; margin-bottom: 20px; background-size: cover; background-position: center; }
+        .profile-header { display: flex; gap: 24px; padding: 0 24px; margin-bottom: 30px;}
+        .profile-big-pic { width: 160px; height: 160px; border-radius: 50%; object-fit: cover; background: #222; font-size: 60px; display: flex; justify-content: center; align-items: center; }
+        .profile-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--border); padding: 0 24px; margin-bottom: 20px; }
+        .prof-tab { padding: 12px 0; cursor: pointer; color: var(--text-muted); font-weight: 500; border-bottom: 3px solid transparent; }
+        .prof-tab.active { color: white; border-bottom-color: white; }
+        .prof-content-section { display: none; }
+        .prof-content-section.active { display: block; }
+        .about-stats { background: #181818; padding: 20px; border-radius: 12px; margin-top: 20px; max-width: 400px;}
+
+        /* Modals & Utils */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 200; }
+        .modal-content { background: var(--panel); padding: 24px; border-radius: 12px; width: 100%; max-width: 450px; border: 1px solid var(--border); }
+        input[type="text"], input[type="password"], textarea { width: 100%; padding: 10px; margin-bottom: 16px; border-radius: 6px; border: 1px solid #444; background: #121212; color: white; font-family: inherit;}
+        .hidden { display: none !important; }
+        
+        .skeleton { animation: pulse 1.5s infinite; background: #333; border-radius: 8px; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+        
+        /* Toast Notification */
+        #toast { position: fixed; bottom: 20px; left: 20px; background: #2f2f2f; color: white; padding: 12px 24px; border-radius: 8px; font-size: 14px; z-index: 9999; transform: translateY(100px); transition: 0.3s; }
+        #toast.show { transform: translateY(0); }
+    </style>
+</head>
+<body>
+
+    <div id="top-progress"></div>
+    <div id="toast">Notificación</div>
+
+    <div class="header">
+        <div class="header-left">
+            <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+            <div class="logo" onclick="goHome()">📺 You<span>mongus</span><sup style="color:var(--text-muted); font-size:10px; margin-left:4px;">V5</sup></div>
+        </div>
+        
+        <div class="search-container">
+            <div class="search-box">
+                <input type="text" id="global-search" placeholder="Buscar" oninput="checkSearchClear()" onkeyup="if(event.key==='Enter') triggerSearch()">
+                <span class="clear-search" id="clear-search-btn" onclick="clearSearch()">✖</span>
+                <button onclick="triggerSearch()" title="Buscar">🔍</button>
+            </div>
+            <button class="mic-btn" title="Búsqueda por voz">🎤</button>
+        </div>
+        
+        <div class="header-actions">
+            <div id="nav-logged-out"><button class="yt-btn subscribe" onclick="openModal('auth-modal')">Acceder</button></div>
+            <div id="nav-logged-in" class="hidden" style="display:flex; gap:12px; align-items:center;">
+                <button class="menu-btn" onclick="openModal('publish-modal')" title="Crear Proyecto">➕</button>
+                <button class="menu-btn" title="Notificaciones">🔔</button>
+                <div id="nav-avatar" class="channel-pic pointer" onclick="viewMyProfile()"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="layout">
+        <!-- SIDEBAR -->
+        <div class="sidebar" id="sidebar">
+            <div class="side-item active" onclick="goHome()"><span>🏠</span><span class="side-text">Inicio</span></div>
+            <div class="side-item" onclick="loadShorts()"><span>⚡</span><span class="side-text">Shorts</span></div>
+            <div class="side-item" onclick="showView('subs')"><span>📚</span><span class="side-text">Suscripciones</span></div>
+            <hr style="border-color:var(--border); width:100%;">
+            <div class="side-item" onclick="showHistory()"><span>🕒</span><span class="side-text">Historial</span></div>
+            <div class="side-item" onclick="viewMyProfile()"><span>👤</span><span class="side-text">Tú</span></div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="main-content" id="main-scroll">
+            
+            <!-- HOME -->
+            <div id="view-home">
+                <div class="chips-container">
+                    <div class="chip active" onclick="filterHome('all')">Todos</div>
+                    <div class="chip" onclick="filterHome('trending')">Tendencias 🔥</div>
+                    <div class="chip" onclick="filterHome('newest')">Más Recientes</div>
+                </div>
+                <h3 id="gallery-title" style="margin: 16px 0 0 0; display:none;"></h3>
+                <div class="video-grid" id="gallery-container"></div>
+            </div>
+
+            <!-- PLAYER -->
+            <div id="view-player" class="hidden">
+                <div class="player-layout" id="player-layout">
+                    <div class="video-main-col">
+                        <div class="video-container" id="vid-container">
+                            <video id="video-player" controls preload="metadata"></video>
+                        </div>
+                        <h1 class="video-title" id="play-title">Cargando...</h1>
+                        <div class="video-controls-bar">
+                            <div class="channel-info">
+                                <div id="play-avatar" class="channel-pic pointer" onclick="goToAuthorProfile()"></div>
+                                <div>
+                                    <div style="font-weight:bold; cursor:pointer;" onclick="goToAuthorProfile()" id="play-author">Autor</div>
+                                    <div style="font-size:12px; color:var(--text-muted);" id="play-subs">0 subs</div>
+                                </div>
+                                <button id="btn-subscribe" class="yt-btn subscribe" style="margin-left:8px;" onclick="toggleSub(currentVideoPlaying.author)">Suscribirse</button>
+                            </div>
+                            
+                            <div class="action-buttons">
+                                <button class="yt-btn" onclick="rateVideo('like')">👍 <span id="play-likes">0</span></button>
+                                <button class="yt-btn" onclick="rateVideo('dislike')">👎</button>
+                                <button class="yt-btn" onclick="shareVideo()">🔗 Compartir</button>
+                                
+                                <!-- Audio / FS / Theater -->
+                                <input type="range" class="vol-slider" id="vol-control" min="0" max="1" step="0.1" value="1" oninput="changeVolume(this.value)" title="Volumen">
+                                <button class="yt-btn" onclick="toggleTheater()" title="Modo Cine">🎦</button>
+                                <button class="yt-btn" onclick="toggleFullscreen()" title="Pantalla Completa (F)">⛶</button>
+                                
+                                <button id="btn-edit-video" class="yt-btn hidden" onclick="openModal('edit-video-modal')">✏️ Editar</button>
+                            </div>
+                        </div>
+                        
+                        <div class="video-description collapsed" id="play-desc-box" onclick="toggleDesc()">
+                            <strong style="display:block; margin-bottom:8px;"><span id="play-views">0</span> vistas • <span id="play-date">Fecha</span></strong>
+                            <span id="play-desc"></span>
+                        </div>
+                        
+                        <div style="margin-top:24px; padding-bottom: 50px;">
+                            <h3>Comentarios</h3>
+                            <div class="comment-input-area">
+                                <div id="my-comment-avatar" class="channel-pic"></div>
+                                <div style="flex:1;">
+                                    <input type="text" id="comment-input" placeholder="Añade un comentario (Sé respetuoso)...">
+                                    <button class="yt-btn subscribe" onclick="postComment()" style="float:right; margin-top:8px;">Comentar</button>
+                                </div>
+                            </div>
+                            <div id="comments-list"></div>
+                        </div>
+                    </div>
+                    <div class="recommendations-col" id="recommendations-container" style="display:flex; flex-direction:column; gap:8px;"></div>
+                </div>
+            </div>
+
+            <!-- SHORTS -->
+            <div id="view-shorts" class="hidden"></div>
+
+            <!-- PROFILE -->
+            <div id="view-profile" class="hidden" style="margin-top:20px;">
+                <div class="profile-banner" id="prof-banner"></div>
+                <div class="profile-header">
+                    <div id="prof-img" class="profile-big-pic"></div>
+                    <div>
+                        <h1 id="prof-name" style="margin:0 0 8px 0; font-size:36px;">Nombre</h1>
+                        <div style="color:var(--text-muted); margin-bottom:12px;">
+                            <span id="prof-handle"></span> • <span id="prof-subs-count"></span> subs • <span id="prof-video-count"></span> videos
+                        </div>
+                        <button id="btn-profile-subscribe" class="yt-btn subscribe" onclick="toggleSub(currentProfileView)">Suscribirse</button>
+                        <button id="btn-profile-edit" class="yt-btn hidden" onclick="openModal('edit-profile-modal')">Personalizar Canal</button>
+                    </div>
+                </div>
+                
+                <div class="profile-tabs">
+                    <div class="prof-tab active" onclick="switchProfTab('videos', this)">Videos</div>
+                    <div class="prof-tab" onclick="switchProfTab('about', this)">Acerca de</div>
+                </div>
+                
+                <div id="prof-tab-videos" class="prof-content-section active video-grid"></div>
+                <div id="prof-tab-about" class="prof-content-section">
+                    <p id="prof-bio">Sin descripción.</p>
+                    <div class="about-stats">
+                        <h4>Estadísticas</h4>
+                        <hr style="border-color:#333;">
+                        <p>Total de vistas: <strong id="prof-total-views">0</strong></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HISTORY -->
+            <div id="view-history" class="hidden" style="margin-top:20px;">
+                <h2>Historial de Reproducción</h2>
+                <div class="video-grid" id="history-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <div class="modal" id="auth-modal">
+        <div class="modal-content">
+            <h3>Acceder a Youmongus V5</h3>
+            <input type="text" id="auth-user" placeholder="Nombre de usuario">
+            <input type="password" id="auth-pass" placeholder="Contraseña">
+            <button class="yt-btn subscribe" onclick="handleAuth()" style="width:100%; margin-bottom:8px;">Entrar / Crear</button>
+            <button class="yt-btn" onclick="closeModal('auth-modal')" style="width:100%;">Cancelar</button>
+        </div>
+    </div>
+
+    <div class="modal" id="publish-modal">
+        <div class="modal-content">
+            <h3>Subir Proyecto/Video</h3>
+            <input type="text" id="pub-name" placeholder="Título (máx 100 caracteres)" maxlength="100">
+            <textarea id="pub-desc" placeholder="Descripción (Usa #hashtags)"></textarea>
+            <label style="font-size:12px; color:#aaa;">Video (.mp4)</label><br>
+            <input type="file" id="pub-file" accept="video/mp4,video/webm" style="margin-top:8px;">
+            <label style="font-size:12px; color:#aaa;">Miniatura (Opcional)</label><br>
+            <input type="file" id="pub-cover" accept="image/*" style="margin-top:8px;">
+            <button class="yt-btn subscribe" onclick="publishVideo()" style="width:100%; margin-bottom:8px;">Publicar</button>
+            <button class="yt-btn" onclick="closeModal('publish-modal')" style="width:100%;">Cancelar</button>
+        </div>
+    </div>
+
+    <div class="modal" id="edit-video-modal">
+        <div class="modal-content">
+            <h3>Editar Detalles</h3>
+            <p style="font-size:12px; color:var(--text-muted);">Actualiza tu metadata sin borrar el video.</p>
+            <input type="text" id="edit-vid-name" placeholder="Título">
+            <textarea id="edit-vid-desc" placeholder="Descripción"></textarea>
+            <button class="yt-btn subscribe" onclick="saveEditedVideo()" style="width:100%; margin-bottom:8px;">Guardar cambios</button>
+            <button class="yt-btn danger" onclick="deleteVideo()" style="width:100%; background:#520000; color:#ff8888; margin-bottom:8px;">🗑️ Borrar Proyecto</button>
+            <button class="yt-btn" onclick="closeModal('edit-video-modal')" style="width:100%;">Cancelar</button>
+        </div>
+    </div>
+
+    <div class="modal" id="edit-profile-modal">
+        <div class="modal-content">
+            <h3>Personalizar Canal</h3>
+            <textarea id="edit-bio" placeholder="Biografía..."></textarea>
+            <button class="yt-btn subscribe" onclick="saveProfile()" style="width:100%; margin-bottom:8px;">Guardar</button>
+            <button class="yt-btn" onclick="logout()" style="width:100%; margin-bottom:8px;">Cerrar Sesión</button>
+            <button class="yt-btn" onclick="closeModal('edit-profile-modal')" style="width:100%;">Cancelar</button>
+        </div>
+    </div>
+
+    <script>
+        // CORE CONFIG
+        const API_KEY = 'a6a097624ed5afc5026a91d2bacb5e2501ab406e';
+        const SERVER_URL = 'https://ikelene.dev/storage/';
+        const MASTER_KEY = '__YOUMONGUS_V5_DB__'; 
+        const YYF_UPLOAD_URL = 'https://yyf.mubilop.com/api/upload';
+        const YYF_BASE_URL = 'https://yyf.mubilop.com';
+        
+        let db = { users: {}, projects: [] }; 
+        let currentUser = localStorage.getItem('youmongus_user') || null;
+        let currentVideoPlaying = null;
+        let currentProfileView = null;
+        let lastSearchQuery = '';
+
+        // UI UTILS
+        function formatNumber(num) {
+            if(!num) return '0';
+            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+            return num;
+        }
+        function timeAgo(ts) {
+            if(!ts) return "Recientemente";
+            const sec = Math.floor((Date.now() - ts)/1000);
+            if(sec < 60) return `${sec} s`;
+            const min = Math.floor(sec/60); if(min < 60) return `${min} min`;
+            const hrs = Math.floor(min/60); if(hrs < 24) return `${hrs} h`;
+            const days = Math.floor(hrs/24); if(days < 30) return `${days} d`;
+            return `${Math.floor(days/30)} meses`;
+        }
+        function isNew(ts) { return (Date.now() - ts) < (24*60*60*1000); }
+
+        function generateAvatar(name, elemId, isImgTag=false) {
+            const letter = name ? name.charAt(0).toUpperCase() : 'U';
+            const colors = ['#f44336','#e91e63','#9c27b0','#673ab7','#3f51b5','#2196f3','#009688','#ff9800'];
+            const color = colors[name ? name.length % colors.length : 0];
+            const el = document.getElementById(elemId);
+            if(el) {
+                el.style.background = color;
+                el.innerText = letter;
+                if(isImgTag) { el.src = ''; el.style.objectFit='none'; } // Resets img
+            }
+            return `<div class="channel-pic" style="background:${color};">${letter}</div>`;
+        }
+        function getAvatarHTML(username) {
+            const u = db.users[username];
+            if(u && u.pic) return `<img class="channel-pic" src="${u.pic}" onerror="this.outerHTML=generateAvatarHTML('${username}')">`;
+            return generateAvatarHTML(username);
+        }
+        function generateAvatarHTML(name) {
+            const letter = name ? name.charAt(0).toUpperCase() : 'U';
+            const col = ['#f44336','#e91e63','#9c27b0','#3f51b5','#009688'][name?name.length%5:0];
+            return `<div class="channel-pic" style="background:${col};">${letter}</div>`;
+        }
+
+        function formatDesc(text) {
+            if(!text) return '';
+            let html = text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            html = html.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" class="hashtag">$1</a>');
+            html = html.replace(/#(\w+)/g, '<a href="#" class="hashtag">#$1</a>');
+            return html;
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg; t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        function simulateLoading() {
+            const bar = document.getElementById('top-progress');
+            bar.style.width = '30%';
+            setTimeout(()=> bar.style.width = '70%', 200);
+            setTimeout(()=> { bar.style.width = '100%'; setTimeout(()=> {bar.style.width = '0%';}, 300); }, 500);
+        }
+
+        // NAV & CORE
+        window.onload = async () => {
+            updateNav();
+            await syncDB();
+            goHome();
+            setupShortcuts();
+        };
+
+        function updateNav() {
+            if(currentUser) {
+                document.getElementById('nav-logged-out').classList.add('hidden');
+                document.getElementById('nav-logged-in').classList.remove('hidden');
+                if(db.users[currentUser] && db.users[currentUser].pic) {
+                    document.getElementById('nav-avatar').innerHTML = `<img src="${db.users[currentUser].pic}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+                } else { generateAvatar(currentUser, 'nav-avatar'); }
+                generateAvatar(currentUser, 'my-comment-avatar');
+            } else {
+                document.getElementById('nav-logged-out').classList.remove('hidden');
+                document.getElementById('nav-logged-in').classList.add('hidden');
+                generateAvatar('Guest', 'my-comment-avatar');
+            }
+        }
+
+        function showView(viewId) {
+            simulateLoading();
+            ['home', 'player', 'profile', 'history', 'shorts'].forEach(v => document.getElementById('view-'+v).classList.add('hidden'));
+            if(viewId !== 'player') document.getElementById('video-player').pause();
+            if(viewId !== 'shorts') {
+                document.querySelectorAll('.short-wrapper video').forEach(v=>v.pause());
+            }
+            document.getElementById('main-scroll').scrollTo(0,0);
+            document.getElementById('view-' + viewId).classList.remove('hidden');
+        }
+
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('collapsed'); }
+
+        // DB NETWORK
+        async function uploadFileToYYF(fileObj) {
+            const fd = new FormData(); fd.append('file', fileObj, fileObj.name);
+            const res = await fetch(YYF_UPLOAD_URL, { method: 'POST', body: fd });
+            if (!res.ok) throw new Error("Fallo en el servidor de archivos");
+            return YYF_BASE_URL + (await res.json()).fileUrl;
+        }
+
+        async function syncDB() {
+            try {
+                let masterUrl = '';
+                const res = await fetch(SERVER_URL + 'get.php', { method: 'POST', body: JSON.stringify({ apiKey: API_KEY, key: MASTER_KEY }) });
+                const result = await res.json();
+                if (result.success && result.data) masterUrl = result.data.value || '';
+                if (masterUrl) {
+                    const yyfRes = await fetch(masterUrl);
+                    if (yyfRes.ok) {
+                        const raw = await yyfRes.json();
+                        db.users = raw.users ? JSON.parse(raw.users) : {};
+                        db.projects = raw.projects ? JSON.parse(raw.projects) : [];
+                    }
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function saveDB() {
+            const jsonData = JSON.stringify({ users: JSON.stringify(db.users), projects: JSON.stringify(db.projects) });
+            const blob = new Blob([jsonData], { type: 'application/json' });
+            const newMasterUrl = await uploadFileToYYF(blob);
+            await fetch(SERVER_URL + 'store.php', { method: 'POST', body: JSON.stringify({ apiKey: API_KEY, key: MASTER_KEY, value: newMasterUrl, mimeType: 'text/plain' }) });
+        }
+
+        // AUTH & USER
+        async function handleAuth() {
+            const u = document.getElementById('auth-user').value.trim();
+            const p = document.getElementById('auth-pass').value.trim();
+            if(!u || !p) return;
+            await syncDB();
+            if (db.users[u]) { if(db.users[u].pass !== btoa(p)) return alert("Contraseña incorrecta"); } 
+            else {
+                db.users[u] = { pass: btoa(p), pic: '', banner: '', bio: '', subscribers: [] };
+                await saveDB(); showToast("Canal creado con éxito");
+            }
+            currentUser = u; localStorage.setItem('youmongus_user', u);
+            updateNav(); closeModal('auth-modal'); goHome();
+        }
+        function logout() { currentUser = null; localStorage.removeItem('youmongus_user'); updateNav(); closeModal('edit-profile-modal'); goHome(); showToast("Sesión cerrada");}
+
+        // GALLERY / HOME
+        function goHome() {
+            document.getElementById('gallery-title').style.display = 'none';
+            document.getElementById('global-search').value = '';
+            checkSearchClear();
+            showView('home');
+            filterHome('all');
+        }
+
+        function filterHome(type) {
+            document.querySelectorAll('.chips-container .chip').forEach(c => c.classList.remove('active'));
+            event.target.classList.add('active');
+            let list = [...db.projects];
+            if(type === 'trending') list.sort((a,b) => (b.views||0) - (a.views||0));
+            else if(type === 'newest') list.sort((a,b) => b.timestamp - a.timestamp);
+            else list.reverse(); // Default: newest first but stable
+            renderCards(list, 'gallery-container');
+        }
+
+        function checkSearchClear() {
+            const v = document.getElementById('global-search').value;
+            document.getElementById('clear-search-btn').style.display = v ? 'block' : 'none';
+        }
+        function clearSearch() { document.getElementById('global-search').value = ''; checkSearchClear(); goHome(); }
+
+        function triggerSearch() {
+            const q = document.getElementById('global-search').value.toLowerCase().trim();
+            if(!q) return goHome();
+            if(q === "do a barrel roll") document.body.style.animation = "spin 2s linear";
+            const res = db.projects.filter(v => v.name.toLowerCase().includes(q) || v.author.toLowerCase().includes(q));
+            document.getElementById('gallery-title').style.display = 'block';
+            document.getElementById('gallery-title').innerText = `Resultados para "${q}"`;
+            showView('home'); renderCards(res, 'gallery-container');
+        }
+
+        function renderCards(list, containerId) {
+            const cont = document.getElementById(containerId);
+            cont.innerHTML = '';
+            if(list.length === 0) return cont.innerHTML = '<p style="color:#aaa;">No hay videos aquí.</p>';
+            
+            list.forEach(v => {
+                const c = document.createElement('div');
+                c.className = 'yt-card';
+                c.onclick = () => openVideo(v.id);
+                const thumb = v.cover ? `<img class="yt-thumb" src="${v.cover}">` : `<div class="yt-thumb" style="background:linear-gradient(45deg,#222,#111);"></div>`;
+                const newB = isNew(v.timestamp) ? '<span class="new-badge">NUEVO</span>' : '';
+                c.innerHTML = `
+                    ${thumb}
+                    <div class="yt-card-info">
+                        ${getAvatarHTML(v.author)}
+                        <div class="yt-card-details">
+                            <h3>${v.name}</h3>
+                            <p>${v.author}</p>
+                            <p>${formatNumber(v.views||0)} vistas • ${timeAgo(v.timestamp)} ${newB}</p>
+                        </div>
+                    </div>
+                `;
+                cont.appendChild(c);
+            });
+        }
+
+        // PLAYER
+        async function openVideo(id) {
+            currentVideoPlaying = db.projects.find(v => v.id === id);
+            if(!currentVideoPlaying) return;
+            
+            // Logica Historial/Vistas
+            let hist = JSON.parse(localStorage.getItem('ym_history') || '[]');
+            hist = hist.filter(hid => hid !== id); hist.unshift(id);
+            localStorage.setItem('ym_history', JSON.stringify(hist.slice(0, 100)));
+            let viewed = JSON.parse(localStorage.getItem('ym_viewed') || '[]');
+            if(!viewed.includes(id)) { currentVideoPlaying.views = (currentVideoPlaying.views||0)+1; viewed.push(id); localStorage.setItem('ym_viewed', JSON.stringify(viewed)); saveDB(); }
+
+            showView('player');
+            const p = currentVideoPlaying;
+            
+            document.getElementById('video-player').src = p.file;
+            document.getElementById('video-player').play().catch(()=>{});
+            document.getElementById('play-title').innerText = p.name;
+            document.getElementById('play-author').innerText = p.author;
+            
+            const ava = document.getElementById('play-avatar');
+            const u = db.users[p.author] || {};
+            if(u.pic) ava.innerHTML = `<img src="${u.pic}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+            else generateAvatar(p.author, 'play-avatar');
+            
+            document.getElementById('play-subs').innerText = `${formatNumber((u.subscribers||[]).length)} subs`;
+            document.getElementById('play-views').innerText = formatNumber(p.views||0);
+            document.getElementById('play-date').innerText = timeAgo(p.timestamp);
+            document.getElementById('play-desc').innerHTML = formatDesc(p.desc);
+            
+            document.getElementById('btn-edit-video').classList.toggle('hidden', p.author !== currentUser);
+            
+            refreshStatsUI();
+            renderRecommendations();
+            renderComments();
+        }
+
+        function refreshStatsUI() {
+            const p = currentVideoPlaying;
+            document.getElementById('play-likes').innerText = formatNumber((p.likedBy||[]).length);
+            
+            const subBtn = document.getElementById('btn-subscribe');
+            if(p.author === currentUser) subBtn.style.display = 'none';
+            else {
+                subBtn.style.display = 'inline-flex';
+                const isSub = db.users[p.author]?.subscribers?.includes(currentUser);
+                subBtn.className = isSub ? 'yt-btn' : 'yt-btn subscribe';
+                subBtn.innerText = isSub ? 'Suscrito 🔔' : 'Suscribirse';
+            }
+        }
+
+        function renderRecommendations() {
+            const cont = document.getElementById('recommendations-container');
+            cont.innerHTML = '';
+            const recs = db.projects.filter(v => v.id !== currentVideoPlaying.id).sort(()=>0.5-Math.random()).slice(0,10);
+            recs.forEach(v => {
+                const dom = document.createElement('div');
+                dom.style.display = 'flex'; dom.style.gap = '8px'; dom.style.cursor = 'pointer';
+                dom.onclick = () => openVideo(v.id);
+                const thumb = v.cover ? `<img src="${v.cover}" style="width:160px; height:90px; object-fit:cover; border-radius:8px;">` : `<div style="width:160px; height:90px; background:#222; border-radius:8px;"></div>`;
+                dom.innerHTML = `
+                    ${thumb}
+                    <div style="flex:1;">
+                        <h4 style="margin:0 0 4px 0; font-size:14px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${v.name}</h4>
+                        <p style="margin:0; font-size:12px; color:var(--text-muted);">${v.author}</p>
+                        <p style="margin:0; font-size:12px; color:var(--text-muted);">${formatNumber(v.views||0)} vistas</p>
+                    </div>
+                `;
+                cont.appendChild(dom);
+            });
+        }
+
+        // PLAYER CONTROLS
+        function toggleTheater() { document.getElementById('player-layout').classList.toggle('theater'); }
+        function changeVolume(val) { document.getElementById('video-player').volume = val; }
+        function toggleFullscreen() {
+            const elem = document.getElementById("vid-container");
+            if (!document.fullscreenElement) elem.requestFullscreen().catch(err => console.log(err));
+            else document.exitFullscreen();
+        }
+        function shareVideo() { showToast("Enlace copiado al portapapeles"); }
+        function toggleDesc() { document.getElementById('play-desc-box').classList.toggle('collapsed'); }
+
+        async function rateVideo(type) {
+            if(!currentUser) return openModal('auth-modal');
+            let p = db.projects.find(v => v.id === currentVideoPlaying.id);
+            if(!p.likedBy) p.likedBy=[]; if(!p.dislikedBy) p.dislikedBy=[];
+            
+            if(type === 'like') {
+                if(p.likedBy.includes(currentUser)) p.likedBy = p.likedBy.filter(x=>x!==currentUser);
+                else { p.likedBy.push(currentUser); p.dislikedBy = p.dislikedBy.filter(x=>x!==currentUser); }
+            } else {
+                if(p.dislikedBy.includes(currentUser)) p.dislikedBy = p.dislikedBy.filter(x=>x!==currentUser);
+                else { p.dislikedBy.push(currentUser); p.likedBy = p.likedBy.filter(x=>x!==currentUser); }
+            }
+            refreshStatsUI(); showToast(type==='like' ? "Te ha gustado" : "No te ha gustado"); saveDB(); // background
+        }
+
+        function setupShortcuts() {
+            document.addEventListener('keydown', (e) => {
+                if(document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
+                const v = document.getElementById('video-player');
+                if(!v) return;
+                switch(e.key.toLowerCase()) {
+                    case ' ': e.preventDefault(); v.paused ? v.play() : v.pause(); break;
+                    case 'f': toggleFullscreen(); break;
+                    case 'm': v.muted = !v.muted; break;
+                    case 'arrowright': v.currentTime += 10; break;
+                    case 'arrowleft': v.currentTime -= 10; break;
+                }
+            });
+            // Double click to seek
+            const vc = document.getElementById('vid-container');
+            if(vc) {
+                vc.addEventListener('dblclick', (e) => {
+                    const rect = vc.getBoundingClientRect();
+                    const v = document.getElementById('video-player');
+                    if(e.clientX - rect.left > rect.width/2) v.currentTime += 10;
+                    else v.currentTime -= 10;
+                });
+            }
+        }
+
+        // COMMENTS
+        function renderComments() {
+            const list = document.getElementById('comments-list');
+            list.innerHTML = '';
+            let comments = currentVideoPlaying.comments || [];
+            comments.sort((a,b) => { if(a.pinned && !b.pinned) return -1; if(!a.pinned && b.pinned) return 1; return b.timestamp - a.timestamp; });
+
+            comments.forEach(c => {
+                const dom = document.createElement('div'); dom.className = 'comment-item';
+                const isAuthor = c.author === currentVideoPlaying.author;
+                const you = c.author === currentUser ? ' <span style="font-size:10px; color:#aaa;">(Tú)</span>' : '';
+                const nameStyle = isAuthor ? `background:var(--text); color:var(--bg); padding:2px 6px; border-radius:10px;` : ``;
+                
+                let actions = '';
+                if(currentUser === currentVideoPlaying.author) actions += `<span style="cursor:pointer;" onclick="togglePin('${c.id}')">${c.pinned?'Desfijar':'📌'}</span>`;
+                if(currentUser === c.author || currentUser === currentVideoPlaying.author) actions += `<span style="cursor:pointer; color:#ff6b6b;" onclick="deleteComment('${c.id}')">🗑️</span>`;
+                
+                const pin = c.pinned ? `<div class="pinned-badge">📌 Fijado por ${currentVideoPlaying.author}</div>` : '';
+
+                dom.innerHTML = `
+                    ${getAvatarHTML(c.author)}
+                    <div style="flex:1; font-size:14px;">
+                        ${pin}
+                        <div><strong style="${nameStyle}">${c.author}</strong>${you} <span style="font-size:12px; color:var(--text-muted);">${timeAgo(c.timestamp)}</span></div>
+                        <div style="margin-top:4px;">${c.text}</div>
+                        <div style="margin-top:6px; display:flex; gap:16px; font-size:12px; color:var(--text-muted);">
+                            <span style="cursor:pointer;">👍</span> <span style="cursor:pointer;">👎</span> ${actions}
+                        </div>
+                    </div>
+                `;
+                list.appendChild(dom);
+            });
+        }
+        async function postComment() {
+            if(!currentUser) return openModal('auth-modal');
+            const inp = document.getElementById('comment-input');
+            if(!inp.value.trim()) return;
+            let p = db.projects.find(v => v.id === currentVideoPlaying.id);
+            if(!p.comments) p.comments = [];
+            if(p.comments.length > 0 && p.comments[p.comments.length-1].text === inp.value.trim()) return showToast("No hagas spam");
+            p.comments.push({ id: 'c_'+Date.now(), author: currentUser, text: inp.value.trim(), timestamp: Date.now(), pinned: false });
+            inp.value = ''; renderComments(); saveDB();
+        }
+        async function deleteComment(cid) {
+            let p = db.projects.find(v => v.id === currentVideoPlaying.id);
+            p.comments = p.comments.filter(c => c.id !== cid);
+            renderComments(); saveDB(); showToast("Comentario borrado");
+        }
+        async function togglePin(cid) {
+            let p = db.projects.find(v => v.id === currentVideoPlaying.id);
+            p.comments.forEach(c => c.pinned = (c.id === cid) ? !c.pinned : false);
+            renderComments(); saveDB();
+        }
+
+        // SHORTS
+        function loadShorts() {
+            showView('shorts');
+            const container = document.getElementById('view-shorts');
+            container.innerHTML = '';
+            // Get random 10 videos to act as shorts
+            const shorts = [...db.projects].sort(()=>0.5-Math.random()).slice(0, 10);
+            if(shorts.length === 0) return container.innerHTML = '<p style="color:#aaa;">No hay Shorts disponibles.</p>';
+            
+            shorts.forEach(s => {
+                const wrap = document.createElement('div'); wrap.className = 'short-wrapper';
+                wrap.innerHTML = `
+                    <video src="${s.file}" loop muted playsinline onclick="this.paused?this.play():this.pause()"></video>
+                    <div class="short-ui">
+                        <div class="short-ui-btn" onclick="rateVideo('like'); showToast('Like en Short')">👍</div>
+                        <div class="short-ui-btn" onclick="showToast('Comentarios en Shorts prox.')">💬</div>
+                        <div class="short-ui-btn" onclick="shareVideo()">🔗</div>
+                        <div class="short-ui-btn" style="background:var(--primary); font-size:14px;" onclick="toggleSub('${s.author}')">SUS</div>
+                    </div>
+                    <div class="short-info">
+                        <h3>${s.name}</h3>
+                        <p>@${s.author}</p>
+                    </div>
+                `;
+                container.appendChild(wrap);
+                // Observer to play/pause based on scroll
+                const observer = new IntersectionObserver(entries => {
+                    entries.forEach(e => {
+                        const v = e.target.querySelector('video');
+                        if(e.isIntersecting) { v.currentTime=0; v.play().catch(()=>{}); } 
+                        else v.pause();
+                    });
+                }, { threshold: 0.6 });
+                observer.observe(wrap);
+            });
+        }
+
+        // PROFILE & SUBS
+        function viewMyProfile() { if(currentUser) viewProfile(currentUser); else openModal('auth-modal'); }
+        function goToAuthorProfile() { viewProfile(currentVideoPlaying.author); }
+
+        function viewProfile(username) {
+            if(!db.users[username]) return;
+            currentProfileView = username;
+            showView('profile');
+            const u = db.users[username];
+            
+            document.getElementById('prof-banner').style.backgroundImage = `url(${u.banner || 'https://via.placeholder.com/1200x200/111/111'})`;
+            
+            const pImg = document.getElementById('prof-img');
+            if(u.pic) pImg.innerHTML = `<img src="${u.pic}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+            else generateAvatar(username, 'prof-img');
+            
+            document.getElementById('prof-name').innerText = username;
+            document.getElementById('prof-handle').innerText = '@' + username.toLowerCase().replace(/\s/g,'');
+            document.getElementById('prof-subs-count').innerText = formatNumber((u.subscribers||[]).length);
+            document.getElementById('prof-bio').innerText = u.bio || 'Este canal no tiene descripción.';
+            
+            const vids = db.projects.filter(v => v.author === username);
+            document.getElementById('prof-video-count').innerText = vids.length;
+            document.getElementById('prof-total-views').innerText = formatNumber(vids.reduce((sum, v) => sum + (v.views||0), 0));
+            
+            document.getElementById('btn-profile-edit').classList.toggle('hidden', username !== currentUser);
+            const subBtn = document.getElementById('btn-profile-subscribe');
+            subBtn.classList.toggle('hidden', username === currentUser);
+            
+            if(username !== currentUser) {
+                const isSub = u.subscribers?.includes(currentUser);
+                subBtn.className = isSub ? 'yt-btn' : 'yt-btn subscribe';
+                subBtn.innerText = isSub ? 'Suscrito 🔔' : 'Suscribirse';
+            }
+            
+            renderCards(vids, 'prof-tab-videos');
+            // Reset to Videos tab
+            document.querySelectorAll('.prof-tab')[0].click();
+        }
+
+        function switchProfTab(tab, element) {
+            document.querySelectorAll('.prof-tab').forEach(t => t.classList.remove('active'));
+            element.classList.add('active');
+            document.querySelectorAll('.prof-content-section').forEach(s => s.classList.remove('active'));
+            document.getElementById('prof-tab-' + tab).classList.add('active');
+        }
+
+        async function toggleSub(target) {
+            if(!currentUser) return openModal('auth-modal');
+            if(currentUser === target) return;
+            let u = db.users[target]; if(!u.subscribers) u.subscribers = [];
+            if(u.subscribers.includes(currentUser)) u.subscribers = u.subscribers.filter(s => s !== currentUser);
+            else u.subscribers.push(currentUser);
+            
+            showToast(u.subscribers.includes(currentUser) ? "Suscripción añadida" : "Suscripción cancelada");
+            
+            // Update UI if in profile or player
+            if(currentProfileView === target) viewProfile(target);
+            if(currentVideoPlaying && currentVideoPlaying.author === target) refreshStatsUI();
+            saveDB();
+        }
+
+        function showHistory() {
+            showView('history');
+            const histIds = JSON.parse(localStorage.getItem('ym_history') || '[]');
+            const histVids = histIds.map(id => db.projects.find(v => v.id === id)).filter(v => v);
+            renderCards(histVids, 'history-container');
+        }
+
+        // UPLOAD & EDIT
+        async function publishVideo() {
+            const name = document.getElementById('pub-name').value.trim();
+            const desc = document.getElementById('pub-desc').value.trim();
+            const vf = document.getElementById('pub-file').files[0];
+            const cf = document.getElementById('pub-cover').files[0];
+
+            if(!name || !vf) return alert("Falta título o video.");
+            showToast("Subiendo archivo... espera.");
+            document.getElementById('pub-name').disabled = true; // prevent double click
+            try {
+                let vUrl = await uploadFileToYYF(vf);
+                let cUrl = cf ? await uploadFileToYYF(cf) : '';
+                await syncDB();
+                db.projects.push({
+                    id: 'v_' + Date.now(), name, desc, file: vUrl, cover: cUrl, author: currentUser,
+                    views: 0, likedBy: [], dislikedBy: [], comments: [], timestamp: Date.now()
+                });
+                await saveDB(); closeModal('publish-modal'); goHome(); showToast("¡Publicado con éxito!");
+            } catch(e) { alert("Error al subir. Intenta de nuevo."); }
+            document.getElementById('pub-name').disabled = false;
+        }
+
+        function openEditModal() {
+            document.getElementById('edit-vid-name').value = currentVideoPlaying.name;
+            document.getElementById('edit-vid-desc').value = currentVideoPlaying.desc || '';
+            openModal('edit-video-modal');
+        }
+
+        async function saveEditedVideo() {
+            const newName = document.getElementById('edit-vid-name').value.trim();
+            if(!newName) return alert("El título es obligatorio.");
+            let p = db.projects.find(v => v.id === currentVideoPlaying.id);
+            p.name = newName; p.desc = document.getElementById('edit-vid-desc').value.trim();
+            currentVideoPlaying = p;
+            document.getElementById('play-title').innerText = p.name;
+            document.getElementById('play-desc').innerHTML = formatDesc(p.desc);
+            closeModal('edit-video-modal'); showToast("Metadatos actualizados"); saveDB();
+        }
+
+        async function deleteVideo() {
+            if(!confirm("¿Seguro que quieres borrar este proyecto definitivamente?")) return;
+            db.projects = db.projects.filter(v => v.id !== currentVideoPlaying.id);
+            closeModal('edit-video-modal'); showToast("Eliminado"); saveDB(); goHome();
+        }
+
+        async function saveProfile() {
+            const bio = document.getElementById('edit-bio').value.trim();
+            db.users[currentUser].bio = bio;
+            closeModal('edit-profile-modal'); viewProfile(currentUser); showToast("Perfil guardado"); saveDB();
+        }
+    </script>
+</body>
+</html>
